@@ -1,0 +1,848 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Papiers administratifs — suivi</title>
+  <style>
+    :root{
+      /* ✅ Thème bleu clair */
+      --bg1:#eaf4ff;
+      --bg2:#d7ecff;
+      --card:#ffffff;
+      --text:#0b1b3a;
+      --muted:#3f5f8f;
+
+      --accent:#2b7fff;      /* bouton principal */
+      --accent2:#8fd3ff;     /* dégradés légers */
+      --good:#18b77a;
+      --warn:#ffb020;
+      --bad:#ff3b5c;
+
+      --line: rgba(20, 60, 130, .18);
+      --shadow: 0 10px 26px rgba(13, 47, 110, .14);
+      --radius: 16px;
+      --pad: 14px;
+      font-synthesis-weight:none;
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color: var(--text);
+      line-height:1.35;
+      background:
+        radial-gradient(1000px 520px at 20% 0%, #ffffff 0%, var(--bg1) 52%),
+        radial-gradient(1000px 520px at 85% 15%, var(--bg2) 0%, var(--bg1) 55%);
+    }
+
+    .wrap{ max-width: 1100px; margin: 0 auto; padding: 22px 14px 42px; }
+    header{
+      display:flex; flex-wrap:wrap; gap:12px;
+      align-items:flex-end; justify-content:space-between;
+      margin-bottom:14px;
+    }
+    h1{ margin:0; font-size: 1.35rem; letter-spacing: .2px; }
+    .sub{ color:var(--muted); font-size: .95rem; margin-top:6px; max-width: 80ch; }
+
+    .grid{ display:grid; grid-template-columns: 1.05fr .95fr; gap: 14px; margin-top: 14px; }
+    @media (max-width: 920px){ .grid{ grid-template-columns: 1fr; } }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255, .92), rgba(255,255,255, .78));
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: var(--pad);
+      backdrop-filter: blur(6px);
+    }
+
+    .card h2{ margin:0 0 10px; font-size: 1.05rem; }
+    .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; }
+    .col{ flex:1; min-width: 170px; }
+
+    label{ display:block; font-size:.86rem; color: var(--muted); margin-bottom: 6px; }
+
+    input, select, textarea{
+      width:100%;
+      background: rgba(255,255,255,.9);
+      color: var(--text);
+      border: 1px solid rgba(43,127,255,.25);
+      border-radius: 12px;
+      padding: 10px 11px;
+      outline: none;
+    }
+
+    textarea{ min-height: 38px; resize: vertical; }
+
+    input:focus, select:focus, textarea:focus{
+      border-color: rgba(43,127,255,.7);
+      box-shadow: 0 0 0 3px rgba(43,127,255,.18);
+    }
+
+    .btns{ display:flex; gap:10px; flex-wrap:wrap; margin-top: 10px; }
+
+    button{
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      cursor:pointer;
+      color: #ffffff;
+      font-weight: 750;
+      background: linear-gradient(180deg, rgba(43,127,255,1), rgba(28,105,230,1));
+      box-shadow: 0 8px 18px rgba(43,127,255,.22);
+    }
+    button.secondary{
+      background: rgba(43,127,255,.10);
+      color: #0b1b3a;
+      font-weight: 700;
+      border: 1px solid rgba(43,127,255,.22);
+      box-shadow: none;
+    }
+    button.danger{
+      background: linear-gradient(180deg, rgba(255,59,92,1), rgba(220,35,70,1));
+      color:#ffffff;
+      box-shadow: 0 8px 18px rgba(255,59,92,.18);
+    }
+    button:active{ transform: translateY(1px); }
+
+    .hint{ color: var(--muted); font-size:.88rem; margin-top: 8px; }
+
+    .badgetop{
+      display:inline-flex; align-items:center; gap:8px;
+      padding: 8px 10px; border-radius: 999px;
+      border: 1px solid rgba(43,127,255,.18);
+      background: rgba(255,255,255,.7);
+      font-size:.9rem; color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .dot{ width:10px; height:10px; border-radius:99px; background: var(--good); }
+    .dot.warn{ background: var(--warn); }
+    .dot.bad{ background: var(--bad); }
+
+    .kpis{ display:grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px; }
+    @media (max-width: 680px){ .kpis{ grid-template-columns: 1fr 1fr; } }
+
+    .kpi{
+      background: rgba(255,255,255,.78);
+      border: 1px solid rgba(43,127,255,.16);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .kpi .t{ color: var(--muted); font-size:.86rem; }
+    .kpi .v{ font-size: 1.25rem; margin-top: 6px; font-weight: 850; }
+
+    .tableWrap{ margin-top: 10px; overflow:auto; }
+    table{
+      width:100%;
+      border-collapse: collapse;
+      overflow:hidden;
+      border-radius: 14px;
+      border: 1px solid rgba(43,127,255,.18);
+      min-width: 920px;
+      background: rgba(255,255,255,.86);
+    }
+    th, td{
+      padding: 10px 10px;
+      border-bottom: 1px solid rgba(43,127,255,.10);
+      font-size:.92rem;
+      vertical-align: top;
+      color: var(--text);
+    }
+    th{
+      text-align:left;
+      color: rgba(11,27,58,.72);
+      background: linear-gradient(180deg, rgba(143,211,255,.35), rgba(43,127,255,.08));
+      font-weight: 800;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      backdrop-filter: blur(6px);
+    }
+    tr:last-child td{ border-bottom: 0; }
+
+    .right{ text-align:right; }
+
+    .pill{
+      display:inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(43,127,255,.10);
+      border: 1px solid rgba(43,127,255,.18);
+      color: rgba(11,27,58,.92);
+      font-size:.82rem;
+      white-space:nowrap;
+    }
+
+    .muted{ color: var(--muted); }
+    .small{ font-size:.86rem; }
+    .urgent{ color: var(--bad); font-weight: 900; }
+    .soon{ color: #c47a00; font-weight: 900; }
+    .ok{ color: var(--good); font-weight: 900; }
+    .nowrap{ white-space:nowrap; }
+    .mono{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+
+    .footer{ margin-top: 12px; color: var(--muted); font-size:.85rem; }
+
+    .notice{
+      border:1px dashed rgba(43,127,255,.28);
+      border-radius: 14px;
+      padding: 10px 12px;
+      background: rgba(255,255,255,.75);
+      color: rgba(11,27,58,.70);
+      font-size: .9rem;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Papiers administratifs — suivi simple</h1>
+        <div class="sub">
+          Ajoute chaque papier (titre, organisme, date limite, statut, où c’est rangé). L’outil te montre ce qui est <b>urgent</b> et ce qui est <b>à faire</b>.
+        </div>
+        <div class="badgetop" aria-live="polite">
+          <span class="dot" id="healthDot"></span>
+          <span id="healthText">—</span>
+        </div>
+      </div>
+
+      <div class="row" style="margin-left:auto; align-items:flex-end;">
+        <div class="col" style="min-width: 260px;">
+          <label for="search">Recherche</label>
+          <input id="search" type="text" placeholder="ex: CAF, impôts, facture, mutuelle…" />
+        </div>
+        <div class="col" style="min-width: 200px;">
+          <label for="sortBy">Trier par</label>
+          <select id="sortBy">
+            <option value="dueAsc">Date limite (bientôt)</option>
+            <option value="dueDesc">Date limite (loin)</option>
+            <option value="receivedDesc">Reçu (récent)</option>
+            <option value="receivedAsc">Reçu (ancien)</option>
+            <option value="status">Statut</option>
+            <option value="org">Organisme</option>
+          </select>
+        </div>
+        <div class="col" style="min-width: 200px;">
+          <label for="filterStatus">Filtre statut</label>
+          <select id="filterStatus">
+            <option value="all">Tous</option>
+            <option value="a_traiter">À traiter</option>
+            <option value="en_attente">En attente</option>
+            <option value="fait">Fait</option>
+            <option value="archive">Archivé</option>
+          </select>
+        </div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Ajouter un papier</h2>
+
+        <div class="row">
+          <div class="col" style="min-width:260px;">
+            <label for="title">Titre (obligatoire)</label>
+            <input id="title" type="text" maxlength="80" placeholder="ex: Avis d’imposition 2025" />
+          </div>
+          <div class="col">
+            <label for="org">Organisme</label>
+            <select id="org">
+              <option value="CAF">CAF</option>
+              <option value="Impôts">Impôts</option>
+              <option value="Assurance/Mutuelles">Assurance / Mutuelle</option>
+              <option value="École">École</option>
+              <option value="Santé">Santé</option>
+              <option value="Énergie">Énergie (EDF / gaz…)</option>
+              <option value="Télécom">Télécom (internet / mobile)</option>
+              <option value="Banque">Banque</option>
+              <option value="Logement">Logement</option>
+              <option value="Autre">Autre</option>
+            </select>
+          </div>
+          <div class="col" style="min-width:200px;">
+            <label for="status">Statut</label>
+            <select id="status">
+              <option value="a_traiter">À traiter</option>
+              <option value="en_attente">En attente</option>
+              <option value="fait">Fait</option>
+              <option value="archive">Archivé</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:10px;">
+          <div class="col">
+            <label for="received">Reçu le</label>
+            <input id="received" type="date" />
+          </div>
+          <div class="col">
+            <label for="due">Date limite (optionnel)</label>
+            <input id="due" type="date" />
+          </div>
+          <div class="col">
+            <label for="priority">Priorité</label>
+            <select id="priority">
+              <option value="normal">Normal</option>
+              <option value="haute">Haute</option>
+            </select>
+          </div>
+          <div class="col" style="min-width:240px;">
+            <label for="location">Où c’est rangé</label>
+            <input id="location" type="text" maxlength="80" placeholder="ex: Classeur bleu > onglet CAF" />
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:10px;">
+          <div class="col">
+            <label for="note">Note (optionnel)</label>
+            <textarea id="note" maxlength="240" placeholder="ex: appeler / envoyer doc / attendre réponse…"></textarea>
+          </div>
+        </div>
+
+        <div class="btns">
+          <button id="addBtn">Ajouter</button>
+          <button class="secondary" id="resetFormBtn">Vider le formulaire</button>
+        </div>
+
+        <div class="notice">
+          <b>Conseil :</b> une fois le fichier hébergé, tu peux l’utiliser comme une petite appli sur iPad (ajout, modification, suppression).
+        </div>
+      </section>
+
+      <aside class="card">
+        <h2>Résumé</h2>
+
+        <div class="kpis">
+          <div class="kpi">
+            <div class="t">Total</div>
+            <div class="v" id="kpiTotal">—</div>
+          </div>
+          <div class="kpi">
+            <div class="t">Urgent / en retard</div>
+            <div class="v" id="kpiUrgent">—</div>
+          </div>
+          <div class="kpi">
+            <div class="t">À traiter</div>
+            <div class="v" id="kpiTodo">—</div>
+          </div>
+          <div class="kpi">
+            <div class="t">Fait / archivé</div>
+            <div class="v" id="kpiDone">—</div>
+          </div>
+        </div>
+
+        <div class="hint" id="todayLine">—</div>
+
+        <div class="btns" style="margin-top:12px;">
+          <button class="secondary" id="exportBtn">Exporter (JSON)</button>
+          <button class="secondary" id="importBtn">Importer</button>
+          <button class="danger" id="wipeBtn">Tout effacer</button>
+        </div>
+
+        <div class="footer">
+          <div><b>Règle d’urgence :</b> “Urgent” = date limite passée (en retard) ou dans les 3 prochains jours.</div>
+        </div>
+
+        <input id="fileInput" type="file" accept="application/json" style="display:none;" />
+      </aside>
+    </div>
+
+    <section class="card" style="margin-top:14px;">
+      <div class="row" style="align-items:center; justify-content:space-between;">
+        <h2 style="margin:0;">Liste</h2>
+        <div class="hint" id="listHint" style="margin:0;">—</div>
+      </div>
+
+      <div class="tableWrap">
+        <table aria-label="Tableau des papiers">
+          <thead>
+            <tr>
+              <th>Urgence</th>
+              <th>Titre</th>
+              <th>Organisme</th>
+              <th>Statut</th>
+              <th class="nowrap">Reçu le</th>
+              <th class="nowrap">Date limite</th>
+              <th>Où rangé</th>
+              <th>Note</th>
+              <th class="right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tbody">
+            <tr><td colspan="9" class="muted">Aucun papier pour l’instant.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="footer muted">
+        Astuce : clique “Fait” quand c’est réglé, puis “Archivé” une fois classé.
+      </div>
+    </section>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  const KEY = "admin_papers_v1";
+
+  function localISO(d){
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth()+1).padStart(2,"0");
+    const dd = String(d.getDate()).padStart(2,"0");
+    return `${yyyy}-${mm}-${dd}`;
+  }
+  function todayISO(){ return localISO(new Date()); }
+
+  function parseISODate(s){
+    if(!s) return null;
+    const [y,m,d] = String(s).split("-").map(Number);
+    if(!y || !m || !d) return null;
+    const dt = new Date(y, m-1, d);
+    return Number.isFinite(dt.getTime()) ? dt : null;
+  }
+
+  function daysBetween(a, b){
+    const ms = 24*60*60*1000;
+    return Math.round((b - a) / ms);
+  }
+
+  function escapeHtml(s){
+    return String(s ?? "")
+      .replaceAll("&","&amp;")
+      .replaceAll("<","&lt;")
+      .replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;")
+      .replaceAll("'","&#039;");
+  }
+
+  function statusLabel(v){
+    return ({
+      a_traiter: "À traiter",
+      en_attente: "En attente",
+      fait: "Fait",
+      archive: "Archivé"
+    })[v] || v;
+  }
+
+  function priorityLabel(v){ return v === "haute" ? "Haute" : "Normal"; }
+
+  function urgencyTag(item){
+    const due = parseISODate(item.due);
+    if(!due) return { label:"—", cls:"muted", days:null };
+
+    const t = parseISODate(todayISO());
+    const d = parseISODate(item.due);
+    const delta = daysBetween(t, d);
+
+    if(delta < 0) return { label:"En retard", cls:"urgent", days:delta };
+    if(delta <= 3) return { label:"Urgent", cls:"soon", days:delta };
+    return { label:"OK", cls:"ok", days:delta };
+  }
+
+  function load(){
+    try{
+      const raw = localStorage.getItem(KEY);
+      if(!raw) return null;
+      const data = JSON.parse(raw);
+      if(!data || typeof data !== "object") return null;
+      if(!Array.isArray(data.items)) data.items = [];
+      return data;
+    }catch(_e){
+      return null;
+    }
+  }
+
+  function save(data){ localStorage.setItem(KEY, JSON.stringify(data)); }
+  function defaultState(){ return { items: [] }; }
+  let state = load() || defaultState();
+
+  const elHealthDot = $("healthDot");
+  const elHealthText = $("healthText");
+
+  const elSearch = $("search");
+  const elSortBy = $("sortBy");
+  const elFilterStatus = $("filterStatus");
+
+  const elTitle = $("title");
+  const elOrg = $("org");
+  const elStatus = $("status");
+  const elReceived = $("received");
+  const elDue = $("due");
+  const elPriority = $("priority");
+  const elLocation = $("location");
+  const elNote = $("note");
+
+  const elAddBtn = $("addBtn");
+  const elResetFormBtn = $("resetFormBtn");
+
+  const elKpiTotal = $("kpiTotal");
+  const elKpiUrgent = $("kpiUrgent");
+  const elKpiTodo = $("kpiTodo");
+  const elKpiDone = $("kpiDone");
+
+  const elTodayLine = $("todayLine");
+  const elListHint = $("listHint");
+  const elTbody = $("tbody");
+
+  const elExportBtn = $("exportBtn");
+  const elImportBtn = $("importBtn");
+  const elWipeBtn = $("wipeBtn");
+  const elFileInput = $("fileInput");
+
+  elReceived.value = todayISO();
+
+  function addItem(){
+    const title = (elTitle.value || "").trim();
+    if(!title){
+      alert("Le titre est obligatoire.");
+      return;
+    }
+
+    const item = {
+      id: (crypto.randomUUID ? crypto.randomUUID() : (Date.now()+"_"+Math.random().toString(16).slice(2))),
+      title,
+      org: elOrg.value || "Autre",
+      status: elStatus.value || "a_traiter",
+      received: elReceived.value || todayISO(),
+      due: elDue.value || "",
+      priority: elPriority.value || "normal",
+      location: (elLocation.value || "").trim(),
+      note: (elNote.value || "").trim(),
+      createdAt: Date.now(),
+      updatedAt: Date.now()
+    };
+
+    state.items.push(item);
+    save(state);
+    resetForm(false);
+    render();
+  }
+
+  function resetForm(clearDates){
+    elTitle.value = "";
+    elLocation.value = "";
+    elNote.value = "";
+    elOrg.value = "CAF";
+    elStatus.value = "a_traiter";
+    elPriority.value = "normal";
+    if(clearDates){
+      elReceived.value = todayISO();
+      elDue.value = "";
+    }else{
+      if(!elReceived.value) elReceived.value = todayISO();
+    }
+    elTitle.focus();
+  }
+
+  function updateStatus(id, newStatus){
+    const it = state.items.find(x => String(x.id) === String(id));
+    if(!it) return;
+    it.status = newStatus;
+    it.updatedAt = Date.now();
+    save(state);
+    render();
+  }
+
+  function deleteItem(id){
+    const ok = confirm("Supprimer ce papier ? (irréversible)");
+    if(!ok) return;
+    state.items = state.items.filter(x => String(x.id) !== String(id));
+    save(state);
+    render();
+  }
+
+  function editInline(id){
+    const it = state.items.find(x => String(x.id) === String(id));
+    if(!it) return;
+
+    const newTitle = prompt("Titre :", it.title);
+    if(newTitle === null) return;
+    const t = newTitle.trim();
+    if(!t){
+      alert("Le titre ne peut pas être vide.");
+      return;
+    }
+
+    const newDue = prompt("Date limite (YYYY-MM-DD ou vide) :", it.due || "");
+    if(newDue === null) return;
+
+    const newLoc = prompt("Où c’est rangé :", it.location || "");
+    if(newLoc === null) return;
+
+    const newNote = prompt("Note (court) :", it.note || "");
+    if(newNote === null) return;
+
+    it.title = t;
+    it.due = (newDue || "").trim();
+    it.location = (newLoc || "").trim();
+    it.note = (newNote || "").trim();
+    it.updatedAt = Date.now();
+
+    save(state);
+    render();
+  }
+
+  function exportJSON(){
+    const blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "papiers-administratifs.json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function importJSON(){ elFileInput.click(); }
+
+  elFileInput.addEventListener("change", async () => {
+    const file = elFileInput.files && elFileInput.files[0];
+    if(!file) return;
+    try{
+      const text = await file.text();
+      const data = JSON.parse(text);
+      if(!data || typeof data !== "object") throw new Error("format invalide");
+      if(!Array.isArray(data.items)) throw new Error("format invalide");
+
+      data.items = data.items.map(x => ({
+        id: x.id || (crypto.randomUUID ? crypto.randomUUID() : (Date.now()+"_"+Math.random().toString(16).slice(2))),
+        title: String(x.title || "").slice(0,80),
+        org: x.org || "Autre",
+        status: x.status || "a_traiter",
+        received: x.received || todayISO(),
+        due: x.due || "",
+        priority: x.priority || "normal",
+        location: String(x.location || "").slice(0,80),
+        note: String(x.note || "").slice(0,240),
+        createdAt: Number(x.createdAt || Date.now()),
+        updatedAt: Number(x.updatedAt || Date.now())
+      }));
+
+      state = data;
+      save(state);
+      render();
+      alert("Import réussi ✅");
+    }catch(_e){
+      alert("Import impossible : le fichier ne ressemble pas à un export de cette page.");
+    }finally{
+      elFileInput.value = "";
+    }
+  });
+
+  function wipeAll(){
+    const ok = confirm("Tout effacer ? (irréversible)");
+    if(!ok) return;
+    localStorage.removeItem(KEY);
+    state = defaultState();
+    resetForm(true);
+    render();
+  }
+
+  function getFilteredSorted(){
+    const q = (elSearch.value || "").trim().toLowerCase();
+    const fs = elFilterStatus.value || "all";
+    const sortBy = elSortBy.value || "dueAsc";
+
+    let items = [...(state.items || [])];
+
+    if(fs !== "all"){
+      items = items.filter(x => x.status === fs);
+    }
+
+    if(q){
+      items = items.filter(x => {
+        const hay = [
+          x.title, x.org, statusLabel(x.status),
+          x.received, x.due, x.location, x.note, priorityLabel(x.priority)
+        ].join(" ").toLowerCase();
+        return hay.includes(q);
+      });
+    }
+
+    function dueKey(x){ return x.due ? x.due : "9999-12-31"; }
+
+    items.sort((a,b) => {
+      if(sortBy === "dueAsc") return dueKey(a).localeCompare(dueKey(b));
+      if(sortBy === "dueDesc") return dueKey(b).localeCompare(dueKey(a));
+      if(sortBy === "receivedAsc") return String(a.received||"").localeCompare(String(b.received||""));
+      if(sortBy === "receivedDesc") return String(b.received||"").localeCompare(String(a.received||""));
+      if(sortBy === "status") return String(a.status||"").localeCompare(String(b.status||""));
+      if(sortBy === "org") return String(a.org||"").localeCompare(String(b.org||""));
+      return 0;
+    });
+
+    if(sortBy === "dueAsc"){
+      items.sort((a,b) => {
+        const ua = urgencyTag(a);
+        const ub = urgencyTag(b);
+        const ra = (ua.days === null) ? 999999 : ua.days;
+        const rb = (ub.days === null) ? 999999 : ub.days;
+        return ra - rb;
+      });
+    }
+
+    return items;
+  }
+
+  function renderKpis(){
+    const all = state.items || [];
+    const today = parseISODate(todayISO());
+
+    let urgentCount = 0;
+    let todoCount = 0;
+    let doneCount = 0;
+
+    for(const it of all){
+      const st = it.status;
+      if(st === "a_traiter") todoCount++;
+      if(st === "fait" || st === "archive") doneCount++;
+
+      const due = parseISODate(it.due);
+      if(due){
+        const delta = daysBetween(today, due);
+        if(delta < 0 || delta <= 3){
+          urgentCount++;
+        }
+      }
+      if(it.priority === "haute" && it.status === "a_traiter"){
+        urgentCount++;
+      }
+    }
+
+    elKpiTotal.textContent = String(all.length);
+    elKpiUrgent.textContent = String(urgentCount);
+    elKpiTodo.textContent = String(todoCount);
+    elKpiDone.textContent = String(doneCount);
+
+    if(urgentCount > 0){
+      elHealthDot.className = "dot bad";
+      elHealthText.textContent = `${urgentCount} élément(s) urgent(s) / à surveiller`;
+    }else if(todoCount > 0){
+      elHealthDot.className = "dot warn";
+      elHealthText.textContent = `${todoCount} papier(s) à traiter, mais pas d’urgence immédiate`;
+    }else{
+      elHealthDot.className = "dot";
+      elHealthText.textContent = "Tout est à jour (ou archivé) ✅";
+    }
+
+    const nowStr = new Date().toLocaleDateString("fr-FR", { weekday:"long", day:"2-digit", month:"long", year:"numeric" });
+    elTodayLine.textContent = `Aujourd’hui : ${nowStr}`;
+  }
+
+  function renderTable(){
+    const items = getFilteredSorted();
+    elListHint.textContent = `${items.length} élément(s) affiché(s)`;
+
+    if(!items.length){
+      elTbody.innerHTML = `<tr><td colspan="9" class="muted">Aucun papier ne correspond.</td></tr>`;
+      return;
+    }
+
+    elTbody.innerHTML = items.map(it => {
+      const urg = urgencyTag(it);
+      const dueTxt = it.due ? it.due : "—";
+      const recTxt = it.received ? it.received : "—";
+      const pri = it.priority === "haute"
+        ? `<span class="pill">Priorité: Haute</span>`
+        : `<span class="pill muted">Priorité: Normal</span>`;
+
+      let urgCell = `<span class="muted">—</span>`;
+      if(it.due){
+        if(urg.cls === "urgent"){
+          urgCell = `<span class="urgent">En retard</span><div class="muted small">(${Math.abs(urg.days)} j)</div>`;
+        }else if(urg.cls === "soon"){
+          urgCell = `<span class="soon">Urgent</span><div class="muted small">(dans ${urg.days} j)</div>`;
+        }else{
+          urgCell = `<span class="ok">OK</span><div class="muted small">(dans ${urg.days} j)</div>`;
+        }
+      }else if(it.priority === "haute" && it.status === "a_traiter"){
+        urgCell = `<span class="soon">Priorité</span><div class="muted small">(sans date)</div>`;
+      }
+
+      const statusPill = `<span class="pill">${escapeHtml(statusLabel(it.status))}</span>`;
+      const orgPill = `<span class="pill">${escapeHtml(it.org || "Autre")}</span>`;
+
+      const loc = it.location ? escapeHtml(it.location) : `<span class="muted">—</span>`;
+      const note = it.note ? escapeHtml(it.note) : `<span class="muted">—</span>`;
+
+      return `
+        <tr>
+          <td class="nowrap">${urgCell}</td>
+          <td>
+            <b>${escapeHtml(it.title)}</b>
+            <div class="small muted">${pri}</div>
+          </td>
+          <td>${orgPill}</td>
+          <td>${statusPill}</td>
+          <td class="mono nowrap">${escapeHtml(recTxt)}</td>
+          <td class="mono nowrap">${escapeHtml(dueTxt)}</td>
+          <td>${loc}</td>
+          <td>${note}</td>
+          <td class="right nowrap">
+            <button class="secondary" data-act="edit" data-id="${escapeHtml(it.id)}">Modifier</button>
+            <button class="secondary" data-act="status" data-id="${escapeHtml(it.id)}">Changer statut</button>
+            <button class="danger" data-act="del" data-id="${escapeHtml(it.id)}">Suppr.</button>
+          </td>
+        </tr>
+      `;
+    }).join("");
+
+    elTbody.querySelectorAll("button[data-act]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const act = btn.getAttribute("data-act");
+        const id = btn.getAttribute("data-id");
+        if(act === "del") deleteItem(id);
+        if(act === "edit") editInline(id);
+        if(act === "status"){
+          const it = state.items.find(x => String(x.id) === String(id));
+          if(!it) return;
+          const current = it.status;
+          const next = prompt("Nouveau statut (a_traiter / en_attente / fait / archive) :", current);
+          if(next === null) return;
+          const v = String(next).trim();
+          if(!["a_traiter","en_attente","fait","archive"].includes(v)){
+            alert("Statut invalide. Valeurs : a_traiter, en_attente, fait, archive");
+            return;
+          }
+          updateStatus(id, v);
+        }
+      });
+    });
+  }
+
+  function render(){
+    renderKpis();
+    renderTable();
+  }
+
+  elAddBtn.addEventListener("click", addItem);
+  elResetFormBtn.addEventListener("click", () => resetForm(true));
+
+  elSearch.addEventListener("input", render);
+  elSortBy.addEventListener("change", render);
+  elFilterStatus.addEventListener("change", render);
+
+  elExportBtn.addEventListener("click", exportJSON);
+  elImportBtn.addEventListener("click", importJSON);
+  elWipeBtn.addEventListener("click", wipeAll);
+
+  elTitle.addEventListener("keydown", (e) => {
+    if(e.key === "Enter"){
+      e.preventDefault();
+      addItem();
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
